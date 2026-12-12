@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=${RB2_WORK:-$HOME/rb2-build}
+disc=${RB2_GAME:-"$root/../Dragon Ball - Raging Blast 2 (USA)"}
+dlc=${RB2_DLC:-"$root/../4E4D0826/00000002"}
+tools=${VIG8_TOOLS:-$HOME/vig8-build/proj/scripts}
+data="$root/out/RB2"
+artwork="$work/pkg-art"
+mkdir -p "$artwork" "$root/out/app"
+if [[ ${1:-} == stage ]]; then
+    echo "d0291e647c33a5837a5d3521198ecb67a4e8d9bee80bbf691254a234e3ee989c  $disc/default.xex" | sha256sum -c -
+    mkdir -p "$data"
+    rsync -a --link-dest="$(realpath "$disc")" "$disc/" "$data/"
+    python3 "$tools/stfs-extract.py" "$disc/nxeart" "$work/art"
+    python3 - "$work/art/nxeart" "$artwork" <<'PY'
+from pathlib import Path
+from PIL import Image, ImageOps
+import sys
+art, dest = map(Path, sys.argv[1:])
+with Image.open(art / "nxeslot.jpg") as slot:
+    ImageOps.pad(slot.convert("RGB"), (512, 512), color="black").save(dest / "icon0.png")
+with Image.open(art / "nxebg.jpg") as bg:
+    bg.convert("RGB").save(dest / "pic1.png")
+PY
+    if [[ -d "$dlc" ]]; then
+        python3 "$tools/stfs-extract.py" "$dlc" "$work/dlc"
+        python3 - "$tools/dlc-layout.py" "$dlc" "$work/dlc" "$data/content" <<'PY'
+import importlib.util
+import sys
+spec = importlib.util.spec_from_file_location("dlc_layout", sys.argv.pop(1))
+layout = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(layout)
+layout.TITLE = 0x4E4D0826
+layout.main()
+PY
+    fi
+else
+    test -s "$artwork/icon0.png" || { echo "Run package.sh stage first" >&2; exit 1; }
+    stage=$(mktemp -d "$work/app-stage.XXXXXXXX")
+    mkdir "$stage/sce_sys"
+    cp "$artwork/icon0.png" "$artwork/pic1.png" "$stage/sce_sys/"
+    cp "$work/build/rb2_eboot/eboot.bin" "$stage/eboot.bin"
+    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.02 RB2 "$root/out/app"
+fi
