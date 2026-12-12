@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Build v00.02" src="https://img.shields.io/badge/build-v00.02-ffad35">
+  <img alt="Build v00.03" src="https://img.shields.io/badge/build-v00.03-ffad35">
   <img alt="PS4 homebrew" src="https://img.shields.io/badge/PS4-homebrew-1f5fd6">
   <img alt="Xbox 360 static recompilation" src="https://img.shields.io/badge/Xbox%20360-static%20recomp-107c10">
   <img alt="Vulkan on Mesa RADV" src="https://img.shields.io/badge/Vulkan-Mesa%20RADV-d64545">
@@ -13,6 +13,7 @@
 <p align="center">
   <a href="#getting-started"><b>Install on PS4</b></a> Â·
   <a href="#build-it-yourself">Build it yourself</a> Â·
+  <a href="#quick-menu">Quick menu</a> ·
   <a href="#your-files">Your files</a> Â·
   <a href="#status">Status</a> Â·
   <a href="#credits">Credits</a>
@@ -24,21 +25,36 @@ This port takes the Xbox 360 version of **Dragon Ball Raging Blast 2** and recom
 
 ## Status
 
-**v00.02 is a hardware test build.** The PS4 executable linked, the app package passed integrity checks, and the app and data files were uploaded to a PS4 and checked against their local sizes. Boot, controller input, audio and a full battle still need confirmation on hardware.
+**v00.03 is a hardware test build.** The PS4 executable linked, the app package passed integrity checks, and the executable extracted from the package matched the build byte for byte. Boot, controller input, audio and a full battle still need confirmation on hardware.
 
 ## Getting started
 
-You need a PS4 that can install homebrew packages and the two outputs from the build below.
+You need a PS4 that can install homebrew packages. For the full package, install the PKG from `out/full/v00.03/` and launch the game. It contains your disc and staged DLC. For the app-only package, use the steps below. Both editions have the same title ID and version.
 
 1. Copy the entire `out/RB2` folder to `/data/` on the PS4. Check that `default.xex` is directly inside `/data/RB2/`.
-2. Copy the package from `out/app/` to `/data/pkg/` and install it with your package installer. The PS4 title ID is `DBRB00002`.
+2. Copy the package from `out/app/v00.03/` to `/data/pkg/` and install it with your package installer. The PS4 title ID is `DBRB00002`.
 3. Launch **Dragon Ball Raging Blast 2**. If startup stops, look in `/data/RB2/logs/` for the runtime log.
+
+## Local Versus
+
+Two independent controller slots are enabled by default. Sign each DualShock 4 into its own PS4 user, launch RB2, and select the original game’s offline Versus mode. The second controller to connect uses the second guest player slot. This uses the Gears of War 2 runtime’s local-user mapping. A two-controller match is pending hardware verification.
+
+## Quick menu
+
+Press **L3 + R3** to open the menu. Use the first player’s D-pad to navigate, Cross to change a setting, and Circle to return. Settings are saved in `/data/RB2/rb2.toml`.
+
+| Setting | Effect |
+| --- | --- |
+| Two local players | Assigns a controller to each guest player. Disable for shared player-one input. Restart the app after changing this setting. |
+| FSR 1 | Enables spatial upscaling and sharpening in the Vulkan presenter. The default is bilinear. |
+| Frame generation | Optionally presents a blended midpoint between consecutive real frames when timing and the display queue allow. Defaults to off. Fast motion can show ghosting. The menu shows how many extra frames were submitted. |
+| Show guest FPS | Displays the game’s swap rate, excluding interpolated frames. |
 
 ## Build it yourself
 
 Use your own extracted **USA Xbox 360 disc**, title ID `4E4D0826`, media ID `45ACA4A0`, executable version `0.0.0.4`. The generator checks the SHA-256 of `default.xex` before applying the function map.
 
-The scripts run in WSL with Bash, Python 3 with Pillow, rsync, CMake and Ninja. They use the prepared [Gears of War 2 PS4 build environment](https://github.com/iHaiDeeZ/Gears-of-War-2-PS4) for ps4-kit and the PS4 runtime, and the [Vigilante 8 Arcade PS4 tools](https://github.com/iHaiDeeZ/Vigilante-8-Arcade-PS4) for the host generator and content extraction.
+The scripts run in WSL with Bash, Python 3 with Pillow, rsync, GNU patch, CMake and Ninja. They use the prepared [Gears of War 2 PS4 build environment](https://github.com/iHaiDeeZ/Gears-of-War-2-PS4) for ps4-kit and the PS4 runtime, and the [Vigilante 8 Arcade PS4 tools](https://github.com/iHaiDeeZ/Vigilante-8-Arcade-PS4) for the host generator and content extraction.
 
 | Build dependency | Default location | Override |
 | --- | --- | --- |
@@ -60,7 +76,9 @@ bash ps4/package.sh stage
 bash ps4/package.sh
 ```
 
-The staging step prepares `out/RB2/` with your disc files and any supplied DLC. The final step writes the separate app package to `out/app/`.
+The staging step prepares `out/RB2/` with your disc files and any supplied DLC. The final step writes the separate app package to `out/app/v00.03/`.
+
+To build the full edition after staging, run `bash ps4/package.sh full`. This edition reads its disc from `/app0/game` and bundled DLC from `/app0/content`. Both editions keep writable settings and logs under `/data/RB2/`.
 
 ## Your files
 

@@ -37,9 +37,27 @@ PY
     fi
 else
     test -s "$artwork/icon0.png" || { echo "Run package.sh stage first" >&2; exit 1; }
-    stage=$(mktemp -d "$work/app-stage.XXXXXXXX")
+    output="$root/out/app/v00.03"
+    if [[ ${1:-} == full ]]; then
+        output="$root/out/full/v00.03"
+        # Keep the full stage on the data volume so the large disc files can be hard-linked.
+        stage=$(mktemp -d "$root/out/.full-stage.XXXXXXXX")
+        mkdir "$stage/game"
+        rsync -a --link-dest="$(realpath "$disc")" "$disc/" "$stage/game/"
+        echo "d0291e647c33a5837a5d3521198ecb67a4e8d9bee80bbf691254a234e3ee989c  $stage/game/default.xex" | sha256sum -c -
+        if [[ -d "$dlc" ]]; then
+            test -d "$data/content" || { echo "Run package.sh stage to prepare the DLC" >&2; exit 1; }
+            cp -a "$data/content" "$stage/content"
+        fi
+    elif [[ -z ${1:-} ]]; then
+        stage=$(mktemp -d "$work/app-stage.XXXXXXXX")
+    else
+        echo "Usage: package.sh [stage|full]" >&2
+        exit 2
+    fi
+    mkdir -p "$output"
     mkdir "$stage/sce_sys"
     cp "$artwork/icon0.png" "$artwork/pic1.png" "$stage/sce_sys/"
     cp "$work/build/rb2_eboot/eboot.bin" "$stage/eboot.bin"
-    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.02 RB2 "$root/out/app"
+    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.03 RB2 "$output"
 fi
