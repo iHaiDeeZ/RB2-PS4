@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <img alt="Build v00.03" src="https://img.shields.io/badge/build-v00.03-ffad35">
+  <img alt="Build v00.04" src="https://img.shields.io/badge/build-v00.04-ffad35">
   <img alt="PS4 homebrew" src="https://img.shields.io/badge/PS4-homebrew-1f5fd6">
   <img alt="Xbox 360 static recompilation" src="https://img.shields.io/badge/Xbox%20360-static%20recomp-107c10">
   <img alt="Vulkan on Mesa RADV" src="https://img.shields.io/badge/Vulkan-Mesa%20RADV-d64545">
-  <a href="LICENSE"><img alt="BSD 3-Clause license" src="https://img.shields.io/badge/license-BSD--3--Clause-c4c6cc"></a>
+
 </p>
 
 <p align="center">
@@ -21,18 +21,18 @@
 
 ## Overview
 
-This port takes the Xbox 360 version of **Dragon Ball Raging Blast 2** and recompiles its PowerPC code for the PS4â€™s Jaguar CPU. It uses WistfulHopesâ€™ function map for the game and the PS4 ReXGlue runtime from the Gears of War 2 port. The runtime translates Xbox 360 graphics commands to Vulkan through Mesa RADV.
+This port takes the Xbox 360 version of **Dragon Ball Raging Blast 2** and recompiles its PowerPC code for the PS4â€™s Jaguar CPU. It uses a PAL function map generated with the hints in `ps4/pal-functions.toml` and the PS4 ReXGlue runtime from the Gears of War 2 port. The runtime translates Xbox 360 graphics commands to Vulkan through Mesa RADV.
 
 ## Status
 
-**v00.03 is a hardware test build.** The PS4 executable linked, the app package passed integrity checks, and the executable extracted from the package matched the build byte for byte. Boot, controller input, audio and a full battle still need confirmation on hardware.
+**v00.04 is a hardware test build.** The PS4 executable linked, the app package passed integrity checks, and the executable extracted from the package matched the build byte for byte. The FSR 1 shaders ran on a software Vulkan device with a 720p test pattern and 1080p output. Boot, graphics, controller input, audio and a full battle still need confirmation on hardware.
 
 ## Getting started
 
-You need a PS4 that can install homebrew packages. For the full package, install the PKG from `out/full/v00.03/` and launch the game. It contains your disc and staged DLC. For the app-only package, use the steps below. Both editions have the same title ID and version.
+You need a PS4 that can install homebrew packages. For the full package, install the PKG from `out/full/v00.04/` and launch the game. It contains your disc and staged DLC. For the app-only package, use the steps below. Both editions have the same title ID and version.
 
-1. Copy the entire `out/RB2` folder to `/data/` on the PS4. Check that `default.xex` is directly inside `/data/RB2/`.
-2. Copy the package from `out/app/v00.03/` to `/data/pkg/` and install it with your package installer. The PS4 title ID is `DBRB00002`.
+1. Use a clean PAL data folder when upgrading from a US build. Copy the entire `out/PAL/RB2` folder to `/data/` on the PS4. Check that `default.xex` is directly inside `/data/RB2/`.
+2. Copy the package from `out/app/v00.04/` to `/data/pkg/` and install it with your package installer. The PS4 title ID is `DBRB00002`.
 3. Launch **Dragon Ball Raging Blast 2**. If startup stops, look in `/data/RB2/logs/` for the runtime log.
 
 ## Local Versus
@@ -41,20 +41,21 @@ Two independent controller slots are enabled by default. Sign each DualShock 4 i
 
 ## Quick menu
 
-Press **L3 + R3** to open the menu. Use the first player’s D-pad to navigate, Cross to change a setting, and Circle to return. Settings are saved in `/data/RB2/rb2.toml`.
+Press **L3 + R3** to open the Gears of War 2 PS4 panel. Use **L1/R1** to switch tabs, the **D-pad** to navigate and change values, and **Cross** to toggle switches. **Circle** closes the panel and saves settings to `/data/RB2/rb2.toml`.
 
-| Setting | Effect |
+| Game setting | Effect |
 | --- | --- |
-| Two local players | Assigns a controller to each guest player. Disable for shared player-one input. Restart the app after changing this setting. |
-| FSR 1 | Enables spatial upscaling and sharpening in the Vulkan presenter. The default is bilinear. |
-| Frame generation | Optionally presents a blended midpoint between consecutive real frames when timing and the display queue allow. Defaults to off. Fast motion can show ghosting. The menu shows how many extra frames were submitted. |
-| Show guest FPS | Displays the game’s swap rate, excluding interpolated frames. |
+| Game resolution | Select 540p, 720p (default), 900p or 1080p. Restart to report that mode to the game. Fixed-size rendering passes may ignore it. PS4 output stays at 1080p. |
+| Upscaling | Switch between bilinear and AMD FSR 1 during play. FSR 1 uses EASU and RCAS on smaller frames. At native size the presenter uses CAS. |
+| FSR 1 sharpness | Choose Soft, Balanced, Sharp or Maximum for the RCAS pass. |
+
+For a first test, select 720p and AMD FSR 1, close the menu and restart. Frame generation has been removed. The Overlay tab can show the game's frame rate.
 
 ## Build it yourself
 
-Use your own extracted **USA Xbox 360 disc**, title ID `4E4D0826`, media ID `45ACA4A0`, executable version `0.0.0.4`. The generator checks the SHA-256 of `default.xex` before applying the function map.
+Use your own extracted **PAL Xbox 360 disc**, title ID `4E4D0826`, media ID `339D827F`, executable version `0.0.0.3`. The generator checks the SHA-256 of `default.xex` before applying the function map.
 
-The scripts run in WSL with Bash, Python 3 with Pillow, rsync, GNU patch, CMake and Ninja. They use the prepared [Gears of War 2 PS4 build environment](https://github.com/iHaiDeeZ/Gears-of-War-2-PS4) for ps4-kit and the PS4 runtime, and the [Vigilante 8 Arcade PS4 tools](https://github.com/iHaiDeeZ/Vigilante-8-Arcade-PS4) for the host generator and content extraction.
+The scripts run in WSL with Bash, Python 3 with Pillow, rsync, CMake and Ninja. They use the prepared [Gears of War 2 PS4 build environment](https://github.com/iHaiDeeZ/Gears-of-War-2-PS4) for ps4-kit and the PS4 runtime, and the [Vigilante 8 Arcade PS4 tools](https://github.com/iHaiDeeZ/Vigilante-8-Arcade-PS4) for the host generator and content extraction.
 
 | Build dependency | Default location | Override |
 | --- | --- | --- |
@@ -76,7 +77,7 @@ bash ps4/package.sh stage
 bash ps4/package.sh
 ```
 
-The staging step prepares `out/RB2/` with your disc files and any supplied DLC. The final step writes the separate app package to `out/app/v00.03/`.
+For a custom PS4 tile, put your 512 x 512 RGB PNG at `out/cover.png` before staging. The staging step prepares `out/PAL/RB2/` with your disc files and any supplied DLC. The final step writes the separate app package to `out/app/v00.04/`.
 
 To build the full edition after staging, run `bash ps4/package.sh full`. This edition reads its disc from `/app0/game` and bundled DLC from `/app0/content`. Both editions keep writable settings and logs under `/data/RB2/`.
 
@@ -97,4 +98,4 @@ To build the full edition after staging, run `bash ps4/package.sh full`. This ed
 - [Gears of War 2 PS4](https://github.com/iHaiDeeZ/Gears-of-War-2-PS4) and [Vigilante 8 Arcade PS4](https://github.com/iHaiDeeZ/Vigilante-8-Arcade-PS4) for the PS4 build environment and tooling.
 - [dlmalloc](https://gee.cs.oswego.edu/dl/html/malloc.html) and [REBlue](https://github.com/rexglue/reblue) for the allocator and its integration in the upstream desktop project.
 
-See the [repository license](LICENSE) for source redistribution terms.
+The upstream project uses the [BSD 3-Clause license](LICENSE). The PS4 quick menu and achievement sources adapted from Gears of War 2 PS4 use [GPL v3](ps4/LICENSE-GPL-3.0). The build embeds Lato from the Gears build tree under the [SIL Open Font License](ps4/LICENSE-Lato.txt).

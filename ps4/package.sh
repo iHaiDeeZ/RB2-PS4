@@ -2,18 +2,18 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=${RB2_WORK:-$HOME/rb2-build}
-disc=${RB2_GAME:-"$root/../Dragon Ball - Raging Blast 2 (USA)"}
+disc=${RB2_GAME:-"$root/../PAL"}
 dlc=${RB2_DLC:-"$root/../4E4D0826/00000002"}
 tools=${VIG8_TOOLS:-$HOME/vig8-build/proj/scripts}
-data="$root/out/RB2"
+data="$root/out/PAL/RB2"
 artwork="$work/pkg-art"
 mkdir -p "$artwork" "$root/out/app"
 if [[ ${1:-} == stage ]]; then
-    echo "d0291e647c33a5837a5d3521198ecb67a4e8d9bee80bbf691254a234e3ee989c  $disc/default.xex" | sha256sum -c -
+    echo "a43d7fa4404041deb82ecabb32a22d639b96dac351d4269114a7bc395e1b8973  $disc/default.xex" | sha256sum -c -
     mkdir -p "$data"
-    rsync -a --link-dest="$(realpath "$disc")" "$disc/" "$data/"
-    python3 "$tools/stfs-extract.py" "$disc/nxeart" "$work/art"
-    python3 - "$work/art/nxeart" "$artwork" <<'PY'
+    rsync -a --exclude='/$SystemUpdate/' --link-dest="$(realpath "$disc")" "$disc/" "$data/"
+    python3 "$tools/stfs-extract.py" "$disc/nxeart" "$work/art-pal"
+    python3 - "$work/art-pal/nxeart" "$artwork" <<'PY'
 from pathlib import Path
 from PIL import Image, ImageOps
 import sys
@@ -23,6 +23,7 @@ with Image.open(art / "nxeslot.jpg") as slot:
 with Image.open(art / "nxebg.jpg") as bg:
     bg.convert("RGB").save(dest / "pic1.png")
 PY
+    if [[ -f "$root/out/cover.png" ]]; then cp "$root/out/cover.png" "$artwork/icon0.png"; fi
     if [[ -d "$dlc" ]]; then
         python3 "$tools/stfs-extract.py" "$dlc" "$work/dlc"
         python3 - "$tools/dlc-layout.py" "$dlc" "$work/dlc" "$data/content" <<'PY'
@@ -37,14 +38,14 @@ PY
     fi
 else
     test -s "$artwork/icon0.png" || { echo "Run package.sh stage first" >&2; exit 1; }
-    output="$root/out/app/v00.03"
+    output="$root/out/app/v00.04"
     if [[ ${1:-} == full ]]; then
-        output="$root/out/full/v00.03"
+        output="$root/out/full/v00.04"
         # Keep the full stage on the data volume so the large disc files can be hard-linked.
         stage=$(mktemp -d "$root/out/.full-stage.XXXXXXXX")
         mkdir "$stage/game"
-        rsync -a --link-dest="$(realpath "$disc")" "$disc/" "$stage/game/"
-        echo "d0291e647c33a5837a5d3521198ecb67a4e8d9bee80bbf691254a234e3ee989c  $stage/game/default.xex" | sha256sum -c -
+        rsync -a --exclude='/$SystemUpdate/' --link-dest="$(realpath "$disc")" "$disc/" "$stage/game/"
+        echo "a43d7fa4404041deb82ecabb32a22d639b96dac351d4269114a7bc395e1b8973  $stage/game/default.xex" | sha256sum -c -
         if [[ -d "$dlc" ]]; then
             test -d "$data/content" || { echo "Run package.sh stage to prepare the DLC" >&2; exit 1; }
             cp -a "$data/content" "$stage/content"
@@ -59,5 +60,5 @@ else
     mkdir "$stage/sce_sys"
     cp "$artwork/icon0.png" "$artwork/pic1.png" "$stage/sce_sys/"
     cp "$work/build/rb2_eboot/eboot.bin" "$stage/eboot.bin"
-    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.03 RB2 "$output"
+    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.04 RB2 "$output"
 fi

@@ -1,5 +1,7 @@
 #include "rb2_init.h"
 #include "quick_menu.h"
+#include "achievements.h"
+#include <rex/kernel/xam/ui_hooks.h>
 #include <rex/graphics/graphics_system.h>
 #include <rex/kernel/xboxkrnl/video.h>
 #include <ps4_kit.h>
@@ -22,21 +24,26 @@ public:
     }
 private:
     bool bundled_game_ = false;
-    std::unique_ptr<rb2::QuickMenu> quick_menu_;
 protected:
+    void OnConfigureFonts(ImFontAtlas* atlas) override { rb2::menu::AddFonts(atlas); }
+    void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
+        rb2::menu::Attach(app_context(), drawer, "/data/RB2/rb2.toml");
+    }
     void OnPostSetup() override {
-        if (imgui_drawer() && runtime()->graphics_system())
-            quick_menu_ = std::make_unique<rb2::QuickMenu>(imgui_drawer(), runtime()->graphics_system()->presenter());
+        if (auto* gpu = runtime()->graphics_system()) rb2::menu::SetPresenter(gpu->presenter());
     }
     void OnPreLaunchModule() override {
-        rex::kernel::xboxkrnl::SetGuestSwapHook(&rb2::count_guest_frame);
+        rb2::achievements::Install(*runtime());
+        rex::kernel::xam::SetShowAchievementsUiHook(&rb2::menu::ShowAchievementsList);
+        rex::kernel::xboxkrnl::SetGuestSwapHook(&rb2::menu::NoteSwap);
     }
     void OnShutdown() override {
         rex::kernel::xboxkrnl::SetGuestSwapHook(nullptr);
-        quick_menu_.reset();
+        rex::kernel::xam::SetShowAchievementsUiHook(nullptr);
+        rb2::menu::Detach();
     }
     void OnPreSetup(rex::RuntimeConfig& config) override {
-        rb2::configure_runtime();
+        rb2::menu::Configure();
         config.gpu_plugin = "xenos";
         rex::cvar::SetFlagByName("content_marketplace_root", bundled_game_ ? "/app0/content" : "/data/RB2/content");
     }

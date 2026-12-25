@@ -1,0 +1,5 @@
+[functions]
+# PAL 339D827F tail-call targets missed by automatic discovery.
+0x82337AD8 = {}
+0x8247A610 = {}
+0x82479AE0 = {}

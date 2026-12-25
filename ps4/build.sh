@@ -18,6 +18,6 @@ mkdir -p "$sdk"
 rsync -a --exclude=/out --exclude=/.git --link-dest="$gow/src/sdk" "$gow/src/sdk/" "$sdk/"
 ps4_cmake -S "$root/ps4" -B "$work/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PROJECT_rb2_INCLUDE="$PS4_KIT/ps4-kit.cmake" -DPS4_KIT_NETFS=OFF \
-  -DREXSDK_DIR="$sdk" -DRB2_GENERATED="$gen" -DREXGLUE_PLATFORM_PS4=ON \
+  -DGOW2_PS4_DIR="$gow/src/gow2/ps4" -DREXSDK_DIR="$sdk" -DRB2_GENERATED="$gen" -DREXGLUE_PLATFORM_PS4=ON \
   -DREXGLUE_BUILD_HOST_TOOLS=OFF -DREXGLUE_USE_VULKAN=ON -DREXGLUE_ENABLE_TRACY=OFF -DREXGLUE_BUILD_TESTS=OFF
 ninja -C "$work/build" -j"${RB2_JOBS:-8}" rb2_eboot
