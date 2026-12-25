@@ -1185,7 +1185,7 @@ void Configure() {
     SetCvar("rb2_video_v5", "true");
   }
   const int mode = std::clamp(int(REXCVAR_GET(rb2_video_mode)), 0, 3);
-  REXLOG_INFO("[RB2] PAL v00.06 guest mode {}x{}", widths[mode], heights[mode]);
+  REXLOG_INFO("[RB2] PAL v00.07 guest mode {}x{}", widths[mode], heights[mode]);
   SetCvar("video_mode_width", std::to_string(widths[mode]));
   SetCvar("video_mode_height", std::to_string(heights[mode]));
   SetCvar("video_mode_alta_definicion", "true");
@@ -1324,7 +1324,7 @@ void NoteSwap() {
   const uint64_t now = NowNs();
   g_swap_ns[n % kRing].store(now, std::memory_order_relaxed);
   g_swaps.store(n + 1, std::memory_order_release);  // one writer: the game's swapping thread
-  // rb2_auto_profile: seconds in a row under rb2_auto_profile_fps swaps, checked once a second. v00.06: only
+  // rb2_auto_profile: seconds in a row under rb2_auto_profile_fps swaps, checked once a second. v00.07: only
   // seconds whose frames average rb2_auto_profile_draws draws or more count - v00.04's profile went to the intro's
   // logos (30 fps movies, 2 draws a frame).
   static uint64_t second_start = 0, slow_since = 0;

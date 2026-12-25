@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Build v00.06" src="https://img.shields.io/badge/build-v00.06-ffad35">
+  <img alt="Build v00.07" src="https://img.shields.io/badge/build-v00.07-ffad35">
   <img alt="PS4 homebrew" src="https://img.shields.io/badge/PS4-homebrew-1f5fd6">
   <img alt="Xbox 360 static recompilation" src="https://img.shields.io/badge/Xbox%20360-static%20recomp-107c10">
   <img alt="Vulkan on Mesa RADV" src="https://img.shields.io/badge/Vulkan-Mesa%20RADV-d64545">
@@ -25,14 +25,14 @@ This port takes the Xbox 360 version of **Dragon Ball Raging Blast 2** and recom
 
 ## Status
 
-**v00.06 is a test build for a black screen after reaching the menus.** The v00.05 console log showed three missing PAL functions at the menu transition. This build registers those functions and related callbacks. Progress beyond that transition still needs confirmation on PS4.
+**v00.07 is a test build for melee attacks missing at close range.** On v00.06 the game reached battle and blasts connected. This update registers two PAL callbacks that the runtime skipped during that session. Melee hit reactions and health changes still need confirmation on PS4.
 
 ## Getting started
 
-Use a PS4 with a homebrew package installer. Keep the game data and installer separate. If you already have v00.04 or v00.05 PAL data in place, skip step 1.
+Use a PS4 with a homebrew package installer. Keep the game data and installer separate. If you already have PAL data from v00.04 through v00.06 in place, skip step 1.
 
 1. Use a clean PAL data folder when upgrading from a US build. Copy the entire `out/PAL/RB2` folder to `/data/` on the PS4. Check that `default.xex` is directly inside `/data/RB2/`.
-2. Copy the package from `out/app/v00.06/` to `/data/pkg/` and install it with your package installer. The PS4 title ID is `DBRB00002`.
+2. Copy the package from `out/app/v00.07/` to `/data/pkg/` and install it with your package installer. The PS4 title ID is `DBRB00002`.
 3. Launch **Dragon Ball Raging Blast 2**. If startup stops, look in `/data/RB2/logs/` for the runtime log.
 
 ## Local Versus
@@ -77,7 +77,7 @@ bash ps4/package.sh stage
 bash ps4/package.sh
 ```
 
-For a custom PS4 tile, put your 512 x 512 RGB PNG at `out/cover.png` before staging. The staging step prepares `out/PAL/RB2/` with your disc files and any supplied DLC. The final step writes the separate app package to `out/app/v00.06/`.
+For a custom PS4 tile, put your 512 x 512 RGB PNG at `out/cover.png` before staging. The staging step prepares `out/PAL/RB2/` with your disc files and any supplied DLC. The final step writes the separate app package to `out/app/v00.07/`.
 
 Writable settings and logs stay under `/data/RB2/`.
 

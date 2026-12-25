@@ -13,7 +13,7 @@ target_precompile_headers(rb2_guest PRIVATE "${RB2_GENERATED}/rb2_pch.h")
 target_compile_options(rb2_guest PRIVATE -O1 -g0 -ffp-contract=off -fno-strict-aliasing)
 add_executable(rb2 main.cpp quick_menu.cpp achievements.cpp)
 target_compile_options(rb2 PRIVATE "--embed-dir=${GOW2_PS4_DIR}")
-target_compile_definitions(rb2 PRIVATE RB2_VERSION="00.06" RB2_COMMIT="PAL")
+target_compile_definitions(rb2 PRIVATE RB2_VERSION="00.07" RB2_COMMIT="PAL")
 set_property(SOURCE quick_menu.cpp APPEND PROPERTY OBJECT_DEPENDS
     "${GOW2_PS4_DIR}/fonts/Lato-Regular.ttf" "${GOW2_PS4_DIR}/fonts/Lato-Black.ttf")
 target_include_directories(rb2 PRIVATE "${RB2_GENERATED}")

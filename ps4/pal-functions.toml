@@ -225,3 +225,7 @@
 0x824C7A70 = {}
 0x824C7A90 = {}
 0x824CEAD8 = {}
+
+# PAL battle callbacks loaded at 0x8219D600 and from the table at 0x820D0D3C.
+0x8219BF38 = {}
+0x821A2030 = {}
