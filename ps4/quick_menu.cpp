@@ -27,6 +27,7 @@
 #include <rex/ui/presenter.h>
 #include <ps4_vk_wsi.h>
 REXCVAR_DEFINE_INT32(rb2_players, 2, "RB2", "Local players").range(1, 2);
+REXCVAR_DEFINE_BOOL(rb2_video_v5, false, "RB2", "PAL video settings initialized");
 REXCVAR_DEFINE_INT32(rb2_video_mode, 1, "RB2", "Guest video preset").range(0, 3);
 REXCVAR_DEFINE_BOOL(rb2_vsync, false, "RB2", "Force synchronization to vertical blank");
 
@@ -349,6 +350,7 @@ void ApplyScaling() {
   using Effect = rex::ui::Presenter::GuestOutputPaintConfig::Effect;
   auto paint = g_presenter->GetGuestOutputPaintConfigFromUIThread();
   const bool fsr = rex::cvar::GetFlagByName("present_effect") == "fsr";
+  REXLOG_INFO("[RB2] presenter effect {}", fsr ? "FSR 1" : "bilinear");
   paint.SetEffect(fsr ? Effect::kFsr : Effect::kBilinear);
   paint.SetFsrSharpnessReduction(float(rex::cvar::Query<double>("present_fsr_sharpness_reduction")));
   g_presenter->SetGuestOutputPaintConfigFromUIThread(paint);
@@ -1175,7 +1177,15 @@ void ReleaseLater() {
 void Configure() {
   constexpr int widths[] = {960, 1280, 1600, 1920};
   constexpr int heights[] = {540, 720, 900, 1080};
-  const int mode = REXCVAR_GET(rb2_video_mode);
+  // Start from a known display mode after upgrading. Closing the menu persists
+  // the migration flag together with any new choices.
+  if (!REXCVAR_GET(rb2_video_v5)) {
+    SetCvar("present_effect", "bilinear");
+    SetCvar("rb2_video_mode", "1");
+    SetCvar("rb2_video_v5", "true");
+  }
+  const int mode = std::clamp(int(REXCVAR_GET(rb2_video_mode)), 0, 3);
+  REXLOG_INFO("[RB2] PAL v00.05 guest mode {}x{}", widths[mode], heights[mode]);
   SetCvar("video_mode_width", std::to_string(widths[mode]));
   SetCvar("video_mode_height", std::to_string(heights[mode]));
   SetCvar("video_mode_alta_definicion", "true");

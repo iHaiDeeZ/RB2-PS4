@@ -38,9 +38,9 @@ PY
     fi
 else
     test -s "$artwork/icon0.png" || { echo "Run package.sh stage first" >&2; exit 1; }
-    output="$root/out/app/v00.04"
+    output="$root/out/app/v00.05"
     if [[ ${1:-} == full ]]; then
-        output="$root/out/full/v00.04"
+        output="$root/out/full/v00.05"
         # Keep the full stage on the data volume so the large disc files can be hard-linked.
         stage=$(mktemp -d "$root/out/.full-stage.XXXXXXXX")
         mkdir "$stage/game"
@@ -60,5 +60,5 @@ else
     mkdir "$stage/sce_sys"
     cp "$artwork/icon0.png" "$artwork/pic1.png" "$stage/sce_sys/"
     cp "$work/build/rb2_eboot/eboot.bin" "$stage/eboot.bin"
-    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.04 RB2 "$output"
+    bash "${PS4_KIT:-$HOME/ps4-kit}/scripts/make-pkg.sh" "$stage" DBRB00002 "Dragon Ball Raging Blast 2" 00.05 RB2 "$output"
 fi

@@ -3,3 +3,17 @@
 0x82337AD8 = {}
 0x8247A610 = {}
 0x82479AE0 = {}
+
+# Indirect calls observed on PAL hardware during startup and menu transitions.
+0x8233CBE8 = {}
+0x8233CC08 = {}
+0x8233CC18 = {}
+0x8233CC38 = {}
+0x8233CC48 = {}
+0x82341A78 = {}
+0x82341AC8 = {}
+0x82341D08 = {}
+0x823DA3F0 = {}
+0x823E2B78 = {}
+0x823E2C90 = {}
+0x825EEC58 = {}
